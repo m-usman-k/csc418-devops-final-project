@@ -1,0 +1,136 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+data:
+  taskhub-dashboard.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 0,
+      "id": null,
+      "links": [],
+      "panels": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+          "id": 1,
+          "title": "Pod CPU Utilization (taskhub namespace)",
+          "type": "timeseries",
+          "targets": [
+            {
+              "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"taskhub\", container!=\"\"}[1m])) by (pod)",
+              "legendFormat": "{{pod}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+          "id": 2,
+          "title": "Pod Memory Working Set (taskhub namespace)",
+          "type": "timeseries",
+          "targets": [
+            {
+              "expr": "sum(container_memory_working_set_bytes{namespace=\"taskhub\", container!=\"\"}) by (pod)",
+              "legendFormat": "{{pod}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+          "id": 3,
+          "title": "Running Application Replicas (kube-state-metrics)",
+          "type": "timeseries",
+          "targets": [
+            {
+              "expr": "kube_deployment_status_replicas_available{namespace=\"taskhub\"}",
+              "legendFormat": "{{deployment}}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+          "id": 4,
+          "title": "Container Restarts & Pod Ready Status",
+          "type": "timeseries",
+          "targets": [
+            {
+              "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"taskhub\"}) by (pod)",
+              "legendFormat": "restarts: {{pod}}",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(kube_pod_status_ready{namespace=\"taskhub\", condition=\"true\"})",
+              "legendFormat": "ready_pods_total",
+              "refId": "B"
+            }
+          ]
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+          "id": 5,
+          "title": "Application Request Throughput (RPS)",
+          "type": "timeseries",
+          "targets": [
+            {
+              "expr": "sum(rate(frontend_requests_total[1m]))",
+              "legendFormat": "frontend_rps",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(rate(task_service_requests_total[1m]))",
+              "legendFormat": "task_service_rps",
+              "refId": "B"
+            },
+            {
+              "expr": "sum(rate(analytics_service_requests_total[1m]))",
+              "legendFormat": "analytics_service_rps",
+              "refId": "C"
+            }
+          ]
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+          "id": 6,
+          "title": "Average Request Response Time (seconds)",
+          "type": "timeseries",
+          "targets": [
+            {
+              "expr": "sum(rate(frontend_request_duration_seconds_sum[1m])) / sum(rate(frontend_request_duration_seconds_count[1m]))",
+              "legendFormat": "frontend_avg_latency",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(rate(task_service_request_duration_seconds_sum[1m])) / sum(rate(task_service_request_duration_seconds_count[1m]))",
+              "legendFormat": "task_service_avg_latency",
+              "refId": "B"
+            }
+          ]
+        }
+      ],
+      "refresh": "10s",
+      "schemaVersion": 39,
+      "style": "dark",
+      "tags": ["taskhub", "kubernetes"],
+      "templating": {"list": []},
+      "time": {"from": "now-30m", "to": "now"},
+      "title": "TaskHub Kubernetes and Microservices Monitoring",
+      "uid": "taskhub-overview",
+      "version": 1
+    }

@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: taskhub
+      POSTGRES_USER: taskhub_user
+      POSTGRES_PASSWORD: taskhub_pass
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskhub_user -d taskhub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  task-service:
+    image: ${DOCKERHUB_USER:-usmankk}/taskhub-task-service:${IMAGE_TAG:-v1.0}
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: taskhub
+      DB_USER: taskhub_user
+      DB_PASS: taskhub_pass
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  analytics-service:
+    image: ${DOCKERHUB_USER:-usmankk}/taskhub-analytics-service:${IMAGE_TAG:-v1.0}
+    environment:
+      TASK_SERVICE_URL: http://task-service:5001
+    depends_on:
+      - task-service
+
+  frontend:
+    image: ${DOCKERHUB_USER:-usmankk}/taskhub-frontend:${IMAGE_TAG:-v1.0}
+    environment:
+      TASK_SERVICE_URL: http://task-service:5001
+      ANALYTICS_SERVICE_URL: http://analytics-service:5002
+      APP_VERSION: ${APP_VERSION:-v1.0}
+    ports:
+      - "8090:5000"
+    depends_on:
+      - task-service
+      - analytics-service
