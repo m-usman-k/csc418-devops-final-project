@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'IMAGE_TAG', defaultValue: 'v1.0', description: 'Docker image tag to build and deploy')
+        string(name: 'IMAGE_TAG', defaultValue: 'v2.0', description: 'Docker image tag to build and deploy')
         booleanParam(name: 'RUN_CLEANUP', defaultValue: false, description: 'Clean up Docker images/containers and Kubernetes resources after verification')
         string(name: 'CLEANUP_DELAY', defaultValue: '30', description: 'Delay in seconds before executing cleanup actions')
     }
