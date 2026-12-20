@@ -17,3 +17,7 @@ TaskHub is a distributed microservices web application consisting of three Pytho
 - **Kubernetes (Minikube)** with rolling updates, liveness/readiness probes, and Horizontal Pod Autoscaling (`task-service-hpa`).
 - **Prometheus, kube-state-metrics, and Grafana** for cluster and application observability.
 - **Selenium WebDriver & Locust** for automated functional testing and load evaluation.
+
+## Pipeline Trigger
+Automated CI/CD builds are triggered via GitHub Webhooks on every push to `main`.
+
